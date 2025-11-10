@@ -3,6 +3,7 @@ import cors from 'cors';
 import noteRoutes from '../routes/noteRoutes.js';
 import connectDB from '../config/db.js';
 import dotenv from 'dotenv';
+import rateLimiter from '../middleware/rateLimiter.js';
 dotenv.config();
 
 
@@ -15,7 +16,11 @@ console.log("MONGO_URI - >", process.env.MONGO_URI)
 connectDB();
 // middleware
 app.use(express.json());
-
+app.use(rateLimiter)
+app.use((req, res, next) =>{
+  console.log("REQ RES NES")
+  next()
+})
 
 app.use("/api/notes", noteRoutes);
 app.get('/', (req, res) => {
