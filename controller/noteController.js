@@ -2,7 +2,7 @@ import Note from '../models/Note.js';
 
 export async function getAllNotes(req, res) {
      try{
-          const notes = await Note.find();
+          const notes = await Note.find().sort({updatedAt: -1});
           res.status(200).json(notes);
      }
      catch(err){
@@ -15,6 +15,9 @@ export async function getAllNotes(req, res) {
 export async function getOneNote(req, res) {
      try{
           const note = await Note.findById(req.params.id);
+          if(!note){
+               res.status(404).send("Not Found")
+          }
           res.status(200).json(note);
      }
      catch(err){
@@ -24,7 +27,16 @@ export async function getOneNote(req, res) {
 }
 export async function createNote(req, res) {
      try{
-          const note = await Note.create(req.body);
+          const {title, content} = req.body;
+          if(!title || !content){
+               res.status(400).send("title or content is missing")
+          }
+          const newNote = new Note({
+               title,
+               content
+          })
+          console.log(newNote)
+          const note = await Note.create(newNote);
           res.status(201).json(note);
      }
      catch(err){
@@ -35,8 +47,12 @@ export async function createNote(req, res) {
 export async function updateNote(req, res) {
      try{
           const note = await Note.findById(req.params.id);
-          note.title = req.body.title;
-          note.content = req.body.content;
+          const {title, content} = req.body;
+          const newTitle = title || note.title;
+          const newContent = content || note.content;
+
+          note.title = newTitle
+          note.content = newContent
           await note.save();
           res.status(200).json(note);
      }
@@ -48,6 +64,7 @@ export async function updateNote(req, res) {
 export async function deleteNote(req, res) {
      try{
           const note = await Note.findById(req.params.id);
+          if(!note) return res.status(404).send("Not Found")
           await note.deleteOne();
           res.status(204).json(note);
      }
