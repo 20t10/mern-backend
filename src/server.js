@@ -1,0 +1,30 @@
+import express from 'express';
+import cors from 'cors';
+import noteRoutes from '../routes/noteRoutes.js';
+import connectDB from '../config/db.js';
+import dotenv from 'dotenv';
+dotenv.config();
+
+
+const app = express();
+const PORT = process.env.PORT || 5000;
+// app.use(cors());
+
+console.log("MONGO_URI - >", process.env.MONGO_URI)
+
+connectDB();
+// middleware
+app.use(express.json());
+
+
+app.use("/api/notes", noteRoutes);
+app.get('/', (req, res) => {
+  res.status(200).send('Hello World!');
+});
+
+
+
+
+app.listen(PORT, () => {
+      console.log(`Server is running on port ${PORT}`);
+});
